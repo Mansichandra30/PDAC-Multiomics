@@ -1,0 +1,8 @@
+GDCdata/
+MANIFEST.txt
+data/raw/
+data/processed/
+*.rds
+.Rhistory
+.RData
+.Rproj.user/

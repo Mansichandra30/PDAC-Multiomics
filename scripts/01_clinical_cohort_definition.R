@@ -64,3 +64,37 @@ table(clin_final$history_of_chronic_pancreatitis)
 # data versioning difference noted in Step 1, not a methodology error.
 
 saveRDS(clin_final, "data/processed/clin_final.rds")
+
+
+# =============================================================
+# Part 2: Pull TCGA-PAAD RNA-seq counts, match to clinical cohort
+# =============================================================
+
+library(SummarizedExperiment)
+
+query_rna <- GDCquery(
+  project = "TCGA-PAAD",
+  data.category = "Transcriptome Profiling",
+  data.type = "Gene Expression Quantification",
+  workflow.type = "STAR - Counts",
+  barcode = clin_final$bcr_patient_barcode,
+  sample.type = "Primary Tumor"
+)
+GDCdownload(query_rna)
+rna_data <- GDCprepare(query_rna)
+saveRDS(rna_data, "data/processed/rna_data.rds")
+
+# NOTE: 1 patient (TCGA-FZ-5922, CP=NO) has clinical data but no
+# matching RNA-seq file - excluded here, standard/expected for TCGA,
+# not a data quality issue
+
+counts_matrix <- assay(rna_data, "unstranded")
+colnames(counts_matrix) <- substr(colnames(counts_matrix), 1, 12)
+
+clin_deg <- clin_final[clin_final$bcr_patient_barcode %in% colnames(counts_matrix), ]
+counts_matrix <- counts_matrix[, clin_deg$bcr_patient_barcode]
+stopifnot(identical(colnames(counts_matrix), clin_deg$bcr_patient_barcode))
+
+# Final DEG-analysis cohort: 132 patients (119 NO / 13 YES)
+saveRDS(clin_deg, "data/processed/clin_deg.rds")
+saveRDS(counts_matrix, "data/processed/counts_matrix.rds")

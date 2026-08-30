@@ -1,3 +1,11 @@
+*.CEL
+E-EMBL-6-raw-data-*.txt
+E-MEXP-1121.idf.txt
+E-MEXP-1121.sdrf.txt
+E-EMBL-6.idf.txt
+E-EMBL-6.sdrf.txt
+A-AFFY-1.adf.txt
+all_expression_final.txt_txt
 GDCdata/
 MANIFEST.txt
 data/raw/
